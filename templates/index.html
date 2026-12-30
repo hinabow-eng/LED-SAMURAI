@@ -378,7 +378,7 @@
 
       <div class="bubble-area" id="bubble-area">
         <div class="speech-bubble" id="current-bubble">
-          <div class="bubble-text">お疲れ様です。何かありましたか？</div>
+          <div class="bubble-text">うむ、どうしたのじゃ？</div>
         </div>
       </div>
 
@@ -410,12 +410,16 @@
     const bubbleArea = document.getElementById("bubble-area");
     const catWrapper = document.getElementById("cat-wrapper");
 
-    const IDLE_MS = 18000;
+    const IDLE_MS = 20000;
 
     let bubbleAutoHideTimer = null;
     let idleTimer = null;
     let isComposing = false;    // 日本語変換中かどうか
     let isWaitingReply = false; // ロキシーの返答待ちかどうか
+
+    // 深刻な相談のあとは、おやじギャグを出さない（ページを開き直すまで）
+    const SERIOUS_WORDS = /死にた|しにたい|死のう|消えたい|消えてしまいたい|自殺|自傷|リスカ|虐待|暴力|殴られ|レイプ|性被害|痴漢|亡くな/;
+    let isSeriousTalk = false;
 
     // 入力欄に文字がある or 変換中なら「入力中」とみなす
     function isUserTyping() {
@@ -427,14 +431,14 @@
       idleTimer = null;
     }
 
-    // 18秒無言タイマーを開始（入力中・返答待ち中は止めたまま）
+    // 20秒無言タイマーを開始（入力中・返答待ち中は止めたまま）
     function resetIdleTimer() {
       stopIdleTimer();
-      if (isUserTyping() || isWaitingReply) return;
+      if (isSeriousTalk || isUserTyping() || isWaitingReply) return;
       idleTimer = setTimeout(requestIdleTalk, IDLE_MS);
     }
 
-    // AIにひとりごとをつくってもらう
+    // AIにおやじギャグをつくってもらう
     async function requestIdleTalk() {
       try {
         const res = await fetch("/chat", {
@@ -448,8 +452,8 @@
         if (isUserTyping() || isWaitingReply) return;
 
         if (data.reply) {
-          // 5秒表示したらふわっと消す
-          updateCatBubble(data.reply, 5000);
+          // 7秒表示したらふわっと消す
+          updateCatBubble(data.reply, 7000);
         } else {
           resetIdleTimer();
         }
@@ -543,9 +547,9 @@
     let saidFullInStreak = false;
 
     const clickLines = [
-      "ありがとうございます....",
-      "褒めてもなにもでませんよ...",
-      "なんだか嬉しいです...."
+      "うむ、くるしゅうないでござる！",
+      "おだてても小遣いは出んでござるぞ！",
+      "よせやい、照れて光ってしまうでござる！"
     ];
 
     catWrapper.addEventListener("click", (e) => {
@@ -566,7 +570,7 @@
         updateCatBubble(randomLine, 5000);
       } else if (rapidClickCount > 15 && !saidFullInStreak) {
         saidFullInStreak = true;
-        updateCatBubble("もう大丈夫です...", 5000);
+        updateCatBubble("ええい、しつこい！電球が切れるでござる！", 5000);
       }
     });
 
@@ -575,6 +579,7 @@
       const text = input.value.trim();
       if (!text) return;
 
+      if (SERIOUS_WORDS.test(text)) isSeriousTalk = true;
       appendUserMsg(text);
       input.value = "";
 
@@ -590,13 +595,13 @@
           body: JSON.stringify({ message: text })
         });
         const data = await res.json();
-        reply = data.reply || "……すみません、うまく言葉が出てきませんでした。";
+        reply = data.reply || "むむ、言葉が出てこん。もう一度申すでござる！";
       } catch (err) {
-        reply = "すみません、少し通信がうまくいかなかったようです…";
+        reply = "ぬう、電波の調子が悪いでござる。もう一度じゃ！";
       }
 
       isWaitingReply = false;
-      updateCatBubble(reply); // ここで18秒タイマーが再開する
+      updateCatBubble(reply); // ここで20秒タイマーが再開する
     });
 
     // 吹き出しエリアの高さを「最大文字数のセリフ」が入る大きさに固定する
@@ -632,7 +637,7 @@
     lastWidth = bubbleArea.clientWidth;
     fitBubbleArea();
 
-    // ページを開いた時点から無言18秒カウント開始
+    // ページを開いた時点から無言20秒カウント開始
     resetIdleTimer();
 
     // ===== 雪を降らせる =====
