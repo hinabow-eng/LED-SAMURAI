@@ -189,6 +189,24 @@
       }
     }
 
+    /* 門松（LED侍の両端に固定。大きさはLED侍に合わせて自動で変わる） */
+    .kadomatsu {
+      position: absolute;
+      bottom: 0;
+      height: 80%;
+      width: auto;
+      pointer-events: none;
+      user-select: none;
+    }
+    /* 98% の数字を大きくすると、LED侍からさらに離れる */
+    .kadomatsu-left {
+      right: 98%;
+    }
+    .kadomatsu-right {
+      left: 98%;
+      transform: scaleX(-1); /* 左右対称になるように反転 */
+    }
+
     /* ハート +1 エフェクト */
     .heart-pop {
       position: absolute;
@@ -378,12 +396,15 @@
 
       <div class="bubble-area" id="bubble-area">
         <div class="speech-bubble" id="current-bubble">
-          <div class="bubble-text">うむ、どうしたのじゃ？</div>
+          <div class="bubble-text">謹賀新年でござる！</div>
         </div>
       </div>
 
       <div class="cat-wrapper" id="cat-wrapper" title="クリックで応援する">
         <img src="/static/LED-SAMURAI.png" alt="LED侍" class="cat-img" />
+        <!-- 両端の門松（動かない飾り） -->
+        <img src="/static/kadomatsu_1.png" alt="" class="kadomatsu kadomatsu-left" />
+        <img src="/static/kadomatsu_1.png" alt="" class="kadomatsu kadomatsu-right" />
       </div>
     </div>
 
